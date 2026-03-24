@@ -6,7 +6,7 @@ export default function Home() {
         昊喆的世界
       </h1>
 
-      <p className="mt-6 text-lg text-gray-500 text-center max-w-xl">
+      <p className="mt-6 text-lg text-gray-500 dark:text-gray-400 text-center max-w-xl">
         记录思考、小说与日常。一个属于自己的小宇宙。
       </p>
 
