@@ -3,6 +3,7 @@ import "./globals.css";
 import Navbar from "./components/Navbar";
 // 1. 引入侧边栏组件（确保Sidebar.js在components文件夹下）
 import Sidebar from "./components/Sidebar";
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -37,6 +38,7 @@ export default function RootLayout({ children }) {
             {children}
           </main>
         </div>
+        <SpeedInsights />
       </body>
     </html>
   );
