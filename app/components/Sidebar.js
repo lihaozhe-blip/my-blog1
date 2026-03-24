@@ -1,32 +1,27 @@
-'use client' // 必须加，因为用到了React状态
+'use client'
 import { useState, useEffect } from 'react'
 
-export default function Sidebar() {
+export default function Sidebar({ children }) {
   // 控制侧边栏收放状态
   const [isOpen, setIsOpen] = useState(true)
-  // 新增：判断是否为移动端（屏幕宽度<768px）
+  // 判断是否为移动端（屏幕<768px）
   const [isMobile, setIsMobile] = useState(false)
 
-  // 监听屏幕尺寸变化，自动适配移动端/PC端
+  // 监听屏幕尺寸，自动适配PC/移动端
   useEffect(() => {
-    // 初始化判断
     const checkMobile = () => {
       const mobile = window.innerWidth < 768
       setIsMobile(mobile)
-      // 移动端默认收起侧边栏，避免遮挡屏幕
+      // 移动端默认收起，PC端默认展开
       if (mobile) setIsOpen(false)
-      // PC端默认展开
       else setIsOpen(true)
     }
-
     checkMobile()
-    // 监听窗口大小变化
     window.addEventListener('resize', checkMobile)
-    // 组件卸载时移除监听
     return () => window.removeEventListener('resize', checkMobile)
   }, [])
 
-  // 侧边栏菜单数据（你可以自定义）
+  // 侧边栏菜单数据
   const menuItems = [
     { title: '首页', path: '/' },
     { title: '关于我', path: '/about' },
@@ -36,41 +31,40 @@ export default function Sidebar() {
   ]
 
   return (
-    <div className="flex">
-      {/* 移动端专属菜单按钮（仅手机显示） */}
+    <div className="flex min-h-screen w-full">
+      {/* 移动端触发按钮：左上角「昊喆」，和你页面标题完全对应 */}
       {isMobile && (
         <button
           onClick={() => setIsOpen(!isOpen)}
           className="
-            fixed top-4 right-4 z-40
-            w-12 h-12 rounded-full
-            bg-background border border-gray-200 dark:border-gray-800
+            fixed top-0 left-0 z-[9999]
+            h-16 px-6
             flex items-center justify-center
-            cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800
-            transition-colors
-            md:hidden // 平板/PC端隐藏
+            bg-background text-foreground
+            text-2xl font-bold
+            cursor-pointer hover:opacity-80
+            transition-opacity
+            md:hidden
           "
         >
-          <span className="text-foreground text-xl">☰</span>
+          昊喆
         </button>
       )}
 
       {/* 侧边栏主体 */}
       <div 
         className={`
-          fixed top-0 left-0 h-full z-30
+          fixed top-0 left-0 h-full z-[9998]
           bg-background text-foreground border-r border-gray-200 dark:border-gray-800
           transition-all duration-300 ease-in-out
-          // 移动端适配：展开占80%屏幕宽度，收起隐藏；PC端保留原有宽度
           ${isMobile 
-            ? (isOpen ? 'w-[80vw] translate-x-0' : '-translate-x-full') 
+            ? (isOpen ? 'translate-x-0 w-full' : '-translate-x-full') 
             : (isOpen ? 'w-64' : 'w-16')
           }
-          // 移动端添加阴影，提升层级
           ${isMobile ? 'shadow-2xl' : ''}
         `}
       >
-        {/* 收放按钮：仅PC端显示（移动端用右上角菜单按钮） */}
+        {/* PC端收放箭头按钮（完全保留你原来的逻辑，移动端隐藏） */}
         {!isMobile && (
           <button
             onClick={() => setIsOpen(!isOpen)}
@@ -83,47 +77,74 @@ export default function Sidebar() {
               transition-colors
             "
           >
-            {/* 箭头图标（收放切换） */}
             <span className="text-foreground">
               {isOpen ? '←' : '→'}
             </span>
           </button>
         )}
 
-        {/* 侧边栏内容 */}
-        <div className="pt-16 px-4 h-full flex flex-col gap-4">
+        {/* 移动端关闭按钮（侧边栏打开时显示，方便收起） */}
+        {isMobile && isOpen && (
+          <button
+            onClick={() => setIsOpen(false)}
+            className="
+              absolute top-4 right-4 z-30
+              w-8 h-8 rounded-full
+              flex items-center justify-center
+              hover:bg-gray-100 dark:hover:bg-gray-800
+              transition-colors
+            "
+          >
+            ✕
+          </button>
+        )}
+
+        {/* 侧边栏菜单内容：带逐行落下动画 */}
+        <div className={`pt-16 px-4 h-full flex flex-col gap-2 overflow-y-auto ${isMobile ? 'pb-20' : ''}`}>
           {menuItems.map((item, index) => (
             <a
               key={index}
               href={item.path}
-              className="
-                flex items-center gap-3 py-2 px-3
+              className={`
+                flex items-center gap-3 py-3 px-3
                 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800
-                transition-colors
-                // 移动端菜单文字始终显示
+                transition-all duration-300 ease-out
+                // 核心：一栏一栏落下的动画，每个条目延迟0.1s依次执行
+                ${isMobile && isOpen 
+                  ? `opacity-100 translate-y-0 delay-${index * 100}` 
+                  : `opacity-0 translate-y-[-10px]`
+                }
                 ${isMobile ? 'justify-start' : ''}
-              "
+              `}
+              onClick={() => isMobile && setIsOpen(false)} // 点击菜单自动收起
             >
-              {/* 简化图标（你可以替换成FontAwesome图标） */}
-              <span className="text-foreground">●</span>
-              {/* 收放/移动端逻辑：移动端始终显示文字，PC端收放切换 */}
+              <span className="text-foreground shrink-0">●</span>
+              {/* PC端收放切换文字，移动端始终显示 */}
               {(isOpen || isMobile) && (
-                <span className="text-foreground">{item.title}</span>
+                <span className="text-foreground text-lg">{item.title}</span>
               )}
             </a>
           ))}
         </div>
       </div>
 
-      {/* 主内容区偏移（避免侧边栏遮挡） */}
-      <div 
+      {/* 移动端蒙层：点击空白处收起菜单 */}
+      {isMobile && isOpen && (
+        <div 
+          className="fixed inset-0 bg-black/60 z-[9997]"
+          onClick={() => setIsOpen(false)}
+        />
+      )}
+
+      {/* 主内容区：PC端适配侧边栏宽度，移动端加顶部内边距避免被「昊喆」按钮挡住 */}
+      <main 
         className={`
-          transition-all duration-300
-          // 移动端不需要偏移（侧边栏是抽屉式），PC端保留偏移
-          ${isMobile ? 'ml-0' : (isOpen ? 'ml-64' : 'ml-16')}
-          w-full // 移动端主内容区占满宽度
+          flex-1 transition-all duration-300
+          ${isMobile ? 'ml-0 pt-16' : (isOpen ? 'ml-64' : 'ml-16')}
         `}
-      ></div>
+      >
+        {children}
+      </main>
     </div>
   )
 }

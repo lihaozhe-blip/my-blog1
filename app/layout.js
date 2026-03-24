@@ -1,8 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/Navbar";
-// 1. 引入侧边栏组件（确保Sidebar.js在components文件夹下）
-import Sidebar from "./components/Sidebar";
+import Sidebar from "./components/Sidebar"; // 引入侧边栏组件
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,28 +14,27 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "昊喆的世界", // 把默认标题改成你的博客名
+  title: "昊喆的世界",
   description: "个人博客 - 记录思考、小说与日常",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html
-      lang="zh-CN" // 把语言改成中文，更适配你的博客
+      lang="zh-CN"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      {/* 2. 保留原有body样式，添加相对定位（让侧边栏fixed生效） */}
-      <body className="bg-white text-black dark:bg-black dark:text-white transition-colors duration-300 relative min-h-screen">
-        {/* 3. 先渲染侧边栏 */}
-        <Sidebar />
-        {/* 4. Navbar和主内容向右偏移，避免被侧边栏遮挡 */}
-        <div className="ml-16 md:ml-64 transition-all duration-300">
+      <body className="bg-white text-black dark:bg-black dark:text-white transition-colors duration-300 min-h-screen m-0 p-0">
+        {/* 核心改动：把Navbar和children都传给Sidebar组件 */}
+        {/* Sidebar内部会自动处理PC/移动端的偏移和布局 */}
+        <Sidebar>
+          {/* Navbar放在Sidebar的主内容区里 */}
           <Navbar />
           {/* 主内容区域 */}
-          <main className="min-h-screen">
+          <main className="min-h-screen px-4 py-6">
             {children}
           </main>
-        </div>
+        </Sidebar>
       </body>
     </html>
   );
