@@ -1,10 +1,13 @@
 import { supabase } from '@/app/utils/supabase';
 import { NextResponse } from 'next/server';
 
+// 🔥 改成你自己的管理员密码（和登录页一致）
+const ADMIN_PASSWORD = 'lhz1234567890';
+
 // 校验管理员密码
 const checkAuth = (request) => {
   const adminPassword = request.headers.get('x-admin-password');
-  return adminPassword === process.env.ADMIN_PASSWORD;
+  return adminPassword === ADMIN_PASSWORD; // 直接对比固定密码
 };
 
 // 获取所有文章（所有状态）
@@ -55,7 +58,7 @@ export async function POST(request) {
       );
     }
 
-    // 插入/更新文章
+    // 插入/更新文章（✅ 无ID，数据库自动生成UUID）
     const { error } = await supabase
       .from('posts')
       .insert([{
