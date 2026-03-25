@@ -75,7 +75,7 @@ export default function Sidebar({ children }) {
           </button>
         )}
 
-        {/* 菜单列表：文字永远显示，无隐藏动画 */}
+        {/* 菜单列表：移动端加逐行动画，PC端无动画 */}
         <div className="pt-16 px-4 h-full flex flex-col gap-2 overflow-y-auto">
           {menuItems.map((item, index) => (
             <a
@@ -83,9 +83,23 @@ export default function Sidebar({ children }) {
               href={item.path}
               onClick={() => isMobile && setIsOpen(false)}
               className="flex items-center gap-3 py-3 px-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+              // 核心：仅移动端添加逐行动画，PC端无任何动画
+              style={{
+                // 动画基础属性：过渡效果
+                transition: isMobile 
+                  ? 'opacity 0.3s ease-out, transform 0.3s ease-out' 
+                  : 'none',
+                // 移动端展开时显示，收起时隐藏+上移
+                opacity: isMobile ? (isOpen ? 1 : 0) : 1,
+                transform: isMobile 
+                  ? (isOpen ? 'translateY(0)' : 'translateY(-10px)') 
+                  : 'translateY(0)',
+                // 逐行动画延迟：第1个0.1s，第2个0.2s...依次递增
+                transitionDelay: isMobile && isOpen ? `${index * 0.1}s` : '0s'
+              }}
             >
               <span className="shrink-0 text-black dark:text-white">●</span>
-              {/* 仅PC端收起时隐藏文字，展开时必显示 */}
+              {/* 仅PC端收起时隐藏文字，展开时必显示；移动端永远显示 */}
               {(!isMobile && isOpen) || isMobile ? (
                 <span className="text-lg text-black dark:text-white">{item.title}</span>
               ) : null}
